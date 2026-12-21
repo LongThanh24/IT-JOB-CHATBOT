@@ -40,7 +40,7 @@ Nếu PowerShell chặn kích hoạt môi trường, chạy `Set-ExecutionPolicy
 Trong thư mục dự án, cấu hình `.env` với khóa Google AI Studio và các biến provider. `.env` hiện tại của bạn đã có khóa cùng `LLM_PROVIDER=gemini` và `EMBEDDING_PROVIDER=gemini`, nên không cần dán lại khóa. Không chia sẻ hoặc commit `.env`.
 
 `LLM_PROVIDER` chọn Gemini cho phần trò chuyện; `EMBEDDING_PROVIDER` chọn Gemini để biến tin tuyển dụng và câu hỏi thành vector tìm kiếm. Model được chọn trong `.env` qua `GEMINI_CHAT_MODEL` và `GEMINI_EMBEDDING_MODEL`. Khi model chat chính quá tải, app thử `GEMINI_FALLBACK_CHAT_MODEL` (mặc định `gemini-3.5-flash-lite`); đặt biến này thành rỗng để tắt fallback.
-
+HH
 ## ▶️ Chạy
 
 ```bash
