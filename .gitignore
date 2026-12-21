@@ -1,0 +1,7 @@
+.env*
+!.env.example
+chroma_db/
+data/live_jobs.json
+__pycache__/
+*.pyc
+.venv/
