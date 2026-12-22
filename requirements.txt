@@ -1,4 +1,4 @@
-# Đã kiểm tra tương thích với Python 3.10 - 3.13
+
 langchain-core>=1.0,<2.0
 langchain-openai>=1.0,<2.0
 langchain-chroma>=1.0,<2.0
