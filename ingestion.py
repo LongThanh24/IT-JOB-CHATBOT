@@ -1,9 +1,4 @@
-"""
-ingestion.py
-------------
-Lấy tin tuyển dụng thật từ các nguồn công khai (hoặc --file JSON tùy chọn),
-tạo embedding và cập nhật ChromaDB cục bộ.
-"""
+
 import argparse
 import json
 import re
@@ -11,9 +6,7 @@ import sys
 from pathlib import Path
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
-
-from backend.core import (CHROMA_DIR, COLLECTION_NAME, EXPERIENCES, LOCATIONS, MAJORS,
-                          CHAT_FILTER_MAJORS, EMBEDDING_PROVIDER, get_embeddings)
+from backend.core import (CHROMA_DIR, COLLECTION_NAME, EXPERIENCES, LOCATIONS, MAJORS, CHAT_FILTER_MAJORS, EMBEDDING_PROVIDER, get_embeddings)
 from backend.live_sources import fetch_jobs
 
 REQUIRED_FIELDS = ["id", "title", "company", "major", "experience", "location", "salary", "url"]
@@ -29,7 +22,6 @@ DEFAULT_IT_QUERIES = [
 
 
 def job_to_document(job: dict) -> Document:
-    """Mỗi tin tuyển dụng = 1 Document (đủ ngắn nên không cần chia chunk, giữ nguyên metadata)."""
     page_content = "\n".join([
         f"Vị trí: {job['title']}",
         f"Công ty: {job['company']}",
@@ -64,9 +56,10 @@ def job_to_document(job: dict) -> Document:
 
 def validate(job: dict) -> None:
     missing = [f for f in REQUIRED_FIELDS if not job.get(f)]
+  
     if missing:
         raise ValueError(f"{job.get('id', '?')}: thiếu trường {missing}")
-    # Giá trị metadata phải KHỚP CHÍNH XÁC với combobox, nếu không filter sẽ không bao giờ trúng.
+    
     for field, allowed in (("major", MAJORS), ("experience", EXPERIENCES), ("location", LOCATIONS)):
         if job[field] not in allowed[1:]:
             raise ValueError(f"{job['id']}: {field}={job[field]!r} không thuộc {allowed[1:]}")
