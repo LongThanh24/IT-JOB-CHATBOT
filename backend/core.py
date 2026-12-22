@@ -1,11 +1,9 @@
 ﻿"""
-backend/core.py
----------------
-Logic RAG cho IT Job Search Chatbot (LangChain LCEL):
-  1. Chọn LLM / Embedding theo biến môi trường (OpenAI mặc định, đổi sang Groq/Gemini/Ollama chỉ cần sửa .env).
+Logic RAG cho IT Job Search Chatbot :
+  1. Chọn LLM / Embedding theo biến môi trường 
   2. Dựng bộ lọc metadata cho ChromaDB từ các combobox ở sidebar.
-  3. History-aware retrieval: viết lại câu hỏi nối tiếp thành câu hỏi độc lập trước khi truy xuất.
-  4. Trả lời CHỈ dựa trên context truy xuất được + trả về danh sách nguồn công việc.
+  3. History-aware retrieval: viết lại câu hỏi nối tiếp thành câu hỏi độc lập trước khi truy xuất
+  4. Trả lời dựa trên context truy xuất được + trả về danh sách nguồn công việc
 """
 from __future__ import annotations
 
@@ -26,26 +24,28 @@ from langchain_core.runnables import Runnable, RunnableBranch, RunnableLambda, R
 
 load_dotenv()
 
-# --------------------------------------------------------------------------- #
+
 # Cấu hình
-# --------------------------------------------------------------------------- #
+
 ALL = "Tất cả"
 
 MAJORS = [ALL, "Backend", "Frontend", "Fullstack", "AI / Machine Learning",
           "Data Analyst / Data Engineer", "DevOps", "Mobile", "QA / Tester", "Business Analyst", "Khác"]
 EXPERIENCES = [ALL, "Intern", "Fresher", "Junior (1-2 năm)", "Middle (2-4 năm)", "Senior (4+ năm)", "Không rõ"]
 LOCATIONS = [ALL, "TP.HCM", "Hà Nội", "Đà Nẵng", "Remote", "Khác"]
-# Narrow choices shown in the UI. Keep the full internal lists above for ingestion
-# validation and for jobs already stored in ChromaDB.
+
 CHAT_FILTER_MAJORS = [ALL, "AI / Machine Learning", "Fullstack", "Frontend", "Backend",
                       "Data Analyst / Data Engineer"]
+
 CHAT_FILTER_LOCATIONS = [ALL, "TP.HCM", "Hà Nội"]
 
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "gemini").lower()              # openai | groq | gemini | ollama
 EMBEDDING_PROVIDER = os.getenv("EMBEDDING_PROVIDER", "gemini").lower()  # openai | gemini | ollama
 
 CHROMA_DIR = str(Path(os.getenv("CHROMA_DIR", "chroma_db")))
-# Mỗi embedding provider dùng 1 collection riêng -> đổi provider không bị lỗi lệch số chiều vector.
+
+
+
 COLLECTION_NAME = f"it_jobs_{EMBEDDING_PROVIDER}"
 
 TOP_K = int(os.getenv("TOP_K", "5"))
@@ -71,8 +71,6 @@ JOB_SCOPE_HINTS = (
 
 
 def is_job_search_related(question: str, has_history: bool = False) -> bool:
-    # Let the LLM interpret follow-ups using prior turns; use a local scope check
-    # for a standalone first message so unrelated questions do not get job answers.
     if has_history:
         return True
     normalized = unicodedata.normalize("NFD", question.casefold())
@@ -82,9 +80,9 @@ def is_job_search_related(question: str, has_history: bool = False) -> bool:
     return any(hint in normalized for hint in JOB_SCOPE_HINTS)
 
 
-# --------------------------------------------------------------------------- #
-# Factory LLM / Embedding  (ĐỔI MODEL / NHÀ CUNG CẤP Ở ĐÂY hoặc trong file .env)
-# --------------------------------------------------------------------------- #
+
+# Factory LLM / Embedding  
+
 def get_llm():
     if LLM_PROVIDER == "openai":
         from langchain_openai import ChatOpenAI
@@ -144,9 +142,8 @@ def get_embeddings():
     raise ValueError(f"EMBEDDING_PROVIDER không hợp lệ: {EMBEDDING_PROVIDER!r} (Groq không có embedding)")
 
 
-# --------------------------------------------------------------------------- #
 # Vector store + Metadata filter
-# --------------------------------------------------------------------------- #
+
 @lru_cache(maxsize=1)
 def get_vectorstore() -> Chroma:
     vs = Chroma(
@@ -155,13 +152,11 @@ def get_vectorstore() -> Chroma:
         persist_directory=CHROMA_DIR,
     )
     if vs._collection.count() == 0:
-        raise RuntimeError("ChromaDB chưa có dữ liệu. Hãy chạy `python ingestion.py` trước.")
+        raise RuntimeError("ChromaDB chưa có dữ liệu. Hãy chạy python ingestion.py trước.")
     return vs
 
 
 def build_filter(major: str = ALL, experience: str = ALL, location: str = ALL) -> dict | None:
-    """Chuyển lựa chọn combobox thành filter của Chroma.
-    Chroma yêu cầu: 1 điều kiện -> {"k": v}; nhiều điều kiện -> {"$and": [...]}."""
     conditions = [
         {key: value}
         for key, value in (("major", major), ("experience", experience), ("location", location))
@@ -178,9 +173,8 @@ def describe_filters(major: str, experience: str, location: str) -> str:
     return "; ".join(parts) if parts else "không giới hạn"
 
 
-# --------------------------------------------------------------------------- #
+
 # Prompt
-# --------------------------------------------------------------------------- #
 CONTEXTUALIZE_PROMPT = ChatPromptTemplate.from_messages([
     ("system",
      "Dựa vào lịch sử hội thoại và câu hỏi mới nhất của người dùng, hãy viết lại thành MỘT câu hỏi độc lập, "
@@ -215,9 +209,8 @@ def format_docs(docs: list[Document]) -> str:
     return "\n\n---\n\n".join(f"[Job {i}]\n{d.page_content}" for i, d in enumerate(docs, 1))
 
 
-# --------------------------------------------------------------------------- #
+
 # RAG chain (LCEL)
-# --------------------------------------------------------------------------- #
 def _posted_sort_key(doc: Document) -> tuple[int, str]:
     """Tin có ngày đăng/cập nhật mới hơn đứng trước; ngày không rõ xếp cuối."""
     metadata = doc.metadata
@@ -279,9 +272,8 @@ def build_rag_chain(major: str = ALL, experience: str = ALL, location: str = ALL
     )
 
 
-# --------------------------------------------------------------------------- #
+
 # API cho giao diện
-# --------------------------------------------------------------------------- #
 def to_lc_messages(history: list[dict]) -> list[BaseMessage]:
     """[{'role': 'user'|'assistant', 'content': str}] -> message của LangChain (cắt còn N tin gần nhất)."""
     messages: list[BaseMessage] = []
