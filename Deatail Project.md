@@ -1,10 +1,10 @@
 # Detail Project — IT Job Search Chatbot
 
-Tài liệu này mô tả cấu trúc hiện tại của dự án, vai trò từng file, công nghệ được dùng và các nguồn tham khảo. `data/live_jobs.json` và nội dung trong `chroma_db/` được tạo khi chạy ứng dụng, nên đây là dữ liệu runtime chứ không phải mã nguồn cố định.
+Tài liệu này mô tả cấu trúc hiện tại của dự án, vai trò từng file, công nghệ được dùng và các nguồn tham khảo. `data/live_jobs.json` và nội dung trong `chroma_db/` được tạo khi chạy ứng dụng, đây là dữ liệu runtime 
 
 ## 1. Dự án làm gì?
 
-Ứng dụng Streamlit giúp tìm tin tuyển dụng CNTT tại Việt Nam. Crawler lấy tin công khai từ ITviec, TopCV và VietnamWorks; ingestion chuẩn hóa tin, tạo embedding rồi lưu vào ChromaDB. Khi người dùng hỏi, LangChain tìm các tin liên quan và Gemini tạo câu trả lời dựa trên những tin đó.
+Ứng dụng Streamlit giúp tìm tin tuyển dụng CNTT tại Việt Nam. Crawler lấy tin công khai từ ITviec, TopCV và VietnamWorks; ingestion chuẩn hóa tin, tạo embedding rồi lưu vào ChromaDB. Khi người dùng hỏi, LangChain tìm các tin liên quan và Gemini tạo câu trả lời dựa trên những tin đó
 
 ```text
 ITviec / TopCV / VietnamWorks
