@@ -160,7 +160,7 @@ def main() -> None:
         queries = [args.query] if args.query else DEFAULT_IT_QUERIES
         raw_by_url: dict[str, dict] = {}
         for query in queries:
-            print(f"Đang lấy tin thật: {query} | {args.location} | {', '.join(args.sources)}")
+            print(f"Đang tìm tin : {query} | {args.location} | {', '.join(args.sources)}")
             for job in fetch_jobs(query, args.location, per_source=args.limit, sources=args.sources):
                 raw_by_url[job["url"]] = job
         raw_jobs = list(raw_by_url.values())
@@ -184,8 +184,7 @@ def main() -> None:
 
     store = Chroma(collection_name=COLLECTION_NAME, embedding_function=get_embeddings(),
                    persist_directory=CHROMA_DIR)
-    # Upsert current listings into the existing collection, then remove expired listings.
-    # Chroma manages the HNSW segment lifecycle; do not delete/recreate the collection here.
+
     existing_ids = set(store.get(include=["metadatas"])["ids"])
     current_ids = {d.metadata["id"] for d in docs}
     store.add_documents(docs, ids=[d.metadata["id"] for d in docs])
