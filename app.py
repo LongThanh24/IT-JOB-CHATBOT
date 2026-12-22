@@ -1,7 +1,4 @@
-"""
-app.py - Giao diện Streamlit cho IT Job Search Chatbot.
-Chạy: streamlit run app.py
-"""
+
 import streamlit as st
 from datetime import datetime, timedelta, timezone
 from backend.core import (ALL, CHAT_FILTER_LOCATIONS, CHAT_FILTER_MAJORS, EXPERIENCES, ask)
@@ -10,7 +7,7 @@ st.set_page_config(page_title="IT Job Search Chatbot", page_icon="💼", layout=
 st.title("💼 IT Job Search Chatbot")
 st.caption("Tìm việc CNTT tại Việt Nam bằng RAG + LangChain. Chọn bộ lọc ở thanh bên rồi hỏi mình nhé!")
 
-# ------------------------------- Sidebar ------------------------------------ #
+#  Sidebar  #
 with st.sidebar:
     st.header("🎯 Bộ lọc công việc")
     major = st.selectbox(
@@ -42,7 +39,7 @@ with st.sidebar:
         st.session_state.messages = []
         st.rerun()
 
-# ------------------------------ Chat history -------------------------------- #
+#  Chat history #
 if "messages" not in st.session_state:
     st.session_state.messages = []  # mỗi phần tử: {"role", "content", "sources"?}
 
@@ -97,7 +94,7 @@ for msg in st.session_state.messages:
         st.markdown(msg["content"])
         render_sources(msg.get("sources", []))
 
-# ------------------------------- Chat input --------------------------------- #
+#  Chat input  #
 chat_prompt = st.chat_input("Hỏi về việc làm CNTT...")
 if search_by_filters or chat_prompt:
     if search_by_filters:
