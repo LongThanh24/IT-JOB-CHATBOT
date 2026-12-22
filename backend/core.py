@@ -228,10 +228,11 @@ def _posted_sort_key(doc: Document) -> tuple[int, str]:
 def build_rag_chain(major: str = ALL, experience: str = ALL, location: str = ALL, k: int | None = None) -> Runnable:
     """Input : {"input": str, "chat_history": list[BaseMessage]}
     Output: {..., "standalone_question": str, "docs": list[Document], "answer": str}"""
+  
     llm = get_llm()
 
-    # Lấy hết ứng viên đang có trong collection để không cắt kết quả ở TOP_K=5.
-    # Bộ lọc metadata bên dưới giới hạn theo các lựa chọn của người dùng.
+  
+    # Bộ lọc metadata theo các lựa chọn của người dùng
     store = get_vectorstore()
     search_kwargs: dict[str, Any] = {"k": max(k or 0, store._collection.count())}
     metadata_filter = build_filter(major, experience, location)
@@ -254,7 +255,7 @@ def build_rag_chain(major: str = ALL, experience: str = ALL, location: str = ALL
         | QA_PROMPT | llm | StrOutputParser()
     )
 
-    # 3) Không có job nào khớp filter -> trả lời cố định, KHÔNG gọi LLM (tránh bịa)
+    # 3) Không có job nào khớp filter -> trả lời cố định, KHÔNG gọi LLM 
     answer = RunnableBranch(
         (lambda x: not is_job_search_related(x["input"], bool(x.get("chat_history"))),
          RunnableLambda(lambda _: OUT_OF_SCOPE_MESSAGE)),
