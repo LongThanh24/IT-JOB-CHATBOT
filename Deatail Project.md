@@ -49,7 +49,6 @@ it-job-chatbot/
 └── THIRD_PARTY_LICENSES_GOODJOBS.txt
 ```
 
-`.venv/`, `__pycache__/` và file `.pyc` là môi trường/thành quả chạy Python, không phải mã nguồn ứng dụng.
 
 ## 3. Vai trò từng file
 
@@ -62,9 +61,9 @@ it-job-chatbot/
 | `requirements.txt` | Danh sách thư viện và khoảng phiên bản cài đặt cho dự án. | LangChain, ChromaDB, Streamlit, Gemini, Playwright, BeautifulSoup, python-dotenv. |
 | `README.md` | Hướng dẫn cài đặt, cấu hình, đồng bộ tin và khởi chạy app. | Markdown. |
 | `Deatail Project.md` | Tài liệu này: giải thích cấu trúc, công nghệ và nguồn tham khảo. | Markdown. |
-| `.env` | Cấu hình riêng của máy: API key, provider, model, đường dẫn Chroma và tham số RAG. Không đưa nội dung bí mật vào tài liệu hoặc Git. | Biến môi trường được nạp bởi `python-dotenv`. |
+| `.env` | Cấu hình riêng của máy: API key, provider, model, đường dẫn Chroma và tham số RAG | Biến môi trường được nạp bởi `python-dotenv`. |
 | `.gitignore` | Ngăn Git lưu `.env`, `.venv`, `chroma_db`, dữ liệu crawl runtime, cache Python và file `.pyc`. | Quy tắc ignore của Git. |
-| `.vscode/settings.json` | Chọn Python environment manager mặc định trong VS Code. | Cấu hình IDE, không ảnh hưởng logic ứng dụng. |
+| `.vscode/settings.json` | Chọn Python environment manager mặc định trong VS Code. | Cấu hình IDE|
 
 ### Backend RAG
 
@@ -96,7 +95,7 @@ Các crawler dựa trên adapter từ dự án Good Jobs mã nguồn mở. Ghi c
 | `.venv/` | Thư viện Python cài riêng cho dự án. |
 | `__pycache__/`, `*.pyc` | Bytecode cache Python tự tạo khi import/chạy module. |
 
-### Ghi công bên thứ ba
+### bên thứ ba
 
 | File | Vai trò |
 |---|---|
