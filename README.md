@@ -2,11 +2,8 @@
 
 Chatbot tìm việc CNTT tại Việt Nam — **LangChain + RAG + ChromaDB + Streamlit**.
 
-- Lọc theo **chuyên ngành / kinh nghiệm / nơi làm việc** bằng *metadata filter* của ChromaDB (không để LLM tự lọc → hạn chế bịa thông tin).
-- Sidebar giữ các nhóm chính **AI/ML, Fullstack, Frontend, Backend, DA** và địa điểm **TP.HCM/Hà Nội**; nút **Tìm theo bộ lọc** tự gửi câu hỏi theo lựa chọn, không cần nhập prompt.
-- Câu hỏi ngoài phạm vi tìm việc CNTT nhận được lời nhắc ngắn về những chủ đề chatbot hỗ trợ; các câu hỏi tiếp nối được diễn giải cùng lịch sử chat.
+- Lọc theo **chuyên ngành / kinh nghiệm / nơi làm việc** bằng *metadata filter* của ChromaDB 
 - **History-aware retrieval**: hiểu câu hỏi nối tiếp như *"Job thứ 2 yêu cầu kỹ năng gì?"*.
-- Câu trả lời về tin tuyển dụng kèm **Nguồn công việc tham khảo** (vị trí, công ty, lương, link); câu hỏi ngoài phạm vi tìm việc CNTT chỉ nhận lời nhắc ngắn, không hiện nguồn.
 
 ## 📁 Cấu trúc
 
@@ -37,24 +34,22 @@ Nếu PowerShell chặn kích hoạt môi trường, chạy `Set-ExecutionPolicy
 
 ### Cấu hình Gemini
 
-Trong thư mục dự án, cấu hình `.env` với khóa Google AI Studio và các biến provider. `.env` hiện tại của bạn đã có khóa cùng `LLM_PROVIDER=gemini` và `EMBEDDING_PROVIDER=gemini`, nên không cần dán lại khóa. Không chia sẻ hoặc commit `.env`.
+`LLM_PROVIDER` chọn Gemini cho phần trò chuyện; `EMBEDDING_PROVIDER` chọn Gemini để biến tin tuyển dụng và câu hỏi thành vector tìm kiếm. Model được chọn trong `.env` qua `GEMINI_CHAT_MODEL` và `GEMINI_EMBEDDING_MODEL`
 
-`LLM_PROVIDER` chọn Gemini cho phần trò chuyện; `EMBEDDING_PROVIDER` chọn Gemini để biến tin tuyển dụng và câu hỏi thành vector tìm kiếm. Model được chọn trong `.env` qua `GEMINI_CHAT_MODEL` và `GEMINI_EMBEDDING_MODEL`. Khi model chat chính quá tải, app thử `GEMINI_FALLBACK_CHAT_MODEL` (mặc định `gemini-3.5-flash-lite`); đặt biến này thành rỗng để tắt fallback.
-HH
 ## ▶️ Chạy
 
 ```bash
 # Bước 1: cài Chromium cho crawler (chạy một lần trong .venv)
 python -m playwright install chromium
 
-# Bước 2: lấy tin thật từ ITviec, TopCV, VietnamWorks và nạp vào ChromaDB
+# Bước 2: lấy tin từ ITviec, TopCV, VietnamWorks và nạp vào ChromaDB
 python ingestion.py
 
 # Bước 3: mở giao diện Streamlit
 streamlit run app.py
 ```
 
-Mặc định crawler tìm lần lượt 7 từ khóa thuộc các nhóm CNTT chính (AI/ML, fullstack, frontend, backend, software engineer, data analyst), tại TP.HCM, tối đa 10 tin cho mỗi nguồn ở mỗi từ khóa. Kết quả được gộp theo URL, lọc còn AI/ML, Fullstack, Frontend, Backend và Data Analyst/Data Engineer, rồi ghi vào `data/live_jobs.json` và ChromaDB. Mỗi nguồn chỉ trả được tin công khai mà trang hiện có; số lượng thực tế có thể thấp hơn giới hạn. Crawler hiện chỉ nhận tin trong 30 ngày gần nhất.
+Mặc định crawler tìm lần lượt 7 từ khóa thuộc các nhóm CNTT chính (AI/ML, fullstack, frontend, backend, software engineer, data analyst), tại TP.HCM, tối đa 10 tin cho mỗi nguồn ở mỗi từ khóa. Kết quả được gộp theo URL, lọc còn AI/ML, Fullstack, Frontend, Backend và Data Analyst/Data Engineer, rồi ghi vào `data/live_jobs.json` và ChromaDB. Mỗi nguồn chỉ trả được tin công khai mà trang hiện có; số lượng thực tế có thể thấp hơn giới hạn. Crawler hiện chỉ nhận tin trong 30 ngày gần nhất
 
 Có thể đổi truy vấn và thành phố; khi truyền `--query` chỉ truy vấn từ khóa đó:
 
@@ -68,11 +63,11 @@ Muốn chỉ lấy từ một số trang:
 python ingestion.py --query "Data Analyst" --location "TP.HCM" --sources ITviec TopCV
 ```
 
-Crawler lưu kết quả thực vào `data/live_jobs.json` (file này bị bỏ qua bởi Git) rồi cập nhật collection `it_jobs_gemini`. Mỗi lượt đồng bộ sẽ cập nhật các tin còn tồn tại và xóa ID đã hết khỏi bộ dữ liệu mới. App hiển thị ngày/giờ đăng nếu nguồn cung cấp; nếu nguồn chỉ ghi tương đối, app ghi rõ ngày ước tính và giờ không được công bố. Tin giữ link về trang tuyển dụng gốc; mô tả, lương hoặc thông tin nào nguồn không công khai sẽ được ghi là chưa công bố, không tự bịa.
+Crawler lưu kết quả thực vào `data/live_jobs.json` rồi cập nhật collection `it_jobs_gemini`. Mỗi lượt đồng bộ sẽ cập nhật các tin còn tồn tại và xóa ID đã hết khỏi bộ dữ liệu mới
 
 Các trang có thể đổi giao diện hoặc từ chối truy cập; khi đó crawler sẽ báo nguồn nào không lấy được tin và giữ collection hiện có nếu không thu được tin nào.
 
-`chroma_db/` là kho dữ liệu cục bộ do ChromaDB tự quản lý. `chroma.sqlite3` lưu collection và metadata; các thư mục UUID chứa chỉ mục tìm kiếm vector HNSW với file nhị phân như `data_level0.bin` và `link_lists.bin`. Đây là dữ liệu vector đã mã hóa để tìm kiếm gần đúng, không phải file hỏng hay một bản copy của từng job. Đừng sửa/xóa các file đó thủ công khi app đang chạy. Ingestion cập nhật collection hiện có bằng dữ liệu vừa tải.
+`chroma_db/` là kho dữ liệu cục bộ . `chroma.sqlite3` lưu collection và metadata; các thư mục UUID chứa chỉ mục tìm kiếm vector HNSW với file nhị phân như `data_level0.bin` và `link_lists.bin`. Đây là dữ liệu vector đã mã hóa để tìm kiếm gần đúng, không phải file hỏng hay một bản copy của từng job. Đừng sửa/xóa các file đó thủ công khi app đang chạy. Ingestion cập nhật collection hiện có bằng dữ liệu vừa tải.
 
 ## 💬 Câu hỏi thử
 
@@ -101,9 +96,9 @@ Chỉ cần sửa `.env` (code nằm ở `get_llm()` và `get_embeddings()` tron
 ```text
 Câu hỏi + chat_history
    └─> [nếu có lịch sử] LLM viết lại thành câu hỏi độc lập
-         └─> Chroma retriever (k=5, filter = major/experience/location)
+         └─> Chroma retriever 
                ├─ không có job nào  -> trả lời cố định, không gọi LLM
-               └─ có job -> LLM trả lời CHỈ dựa trên context -> hiển thị + nguồn
+               └─ có job -> LLM trả lời dựa trên context -> hiển thị + nguồn
 ```
 
 Tinh chỉnh nhanh trong `.env`: `TOP_K` (số job truy xuất), `MAX_HISTORY_MESSAGES` (số tin gần nhất gửi cho LLM, giúp tiết kiệm token).
